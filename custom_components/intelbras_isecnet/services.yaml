@@ -64,30 +64,33 @@ send_raw_command:
     calculate_checksum:
       name: Calcular checksum
       description: >-
-        Só se aplica junto com "Frame completo". Se marcado, recalcula e
-        substitui o ÚLTIMO byte do frame pelo checksum correto antes de
-        enviar — digite o frame quase inteiro e termine com qualquer byte
-        de preenchimento (ex.: FF) no lugar do checksum.
+        Só se aplica junto com "Frame completo". Marque a caixa para
+        recalcular e substituir o ÚLTIMO byte do frame pelo checksum
+        correto antes de enviar — digite o frame quase inteiro e termine
+        com qualquer byte de preenchimento (ex.: FF) no lugar do
+        checksum. Desmarcada, o frame é enviado exatamente como digitado.
       required: false
-      default: false
       selector:
-        boolean:
+        constant:
+          value: true
+          label: "Calcular o checksum e substituir o último byte"
     command:
       name: Comando
       description: >-
-        Só usado se "Frame completo" estiver em branco. Um único byte de
-        comando (ex.: "42" ou "0x42") — a integração monta o frame inteiro
-        sozinha (cabeçalho, senha, checksum).
+        Só usado se "Frame completo" estiver em branco. O byte de comando,
+        opcionalmente seguido do subcomando (ex.: "42", "0x42" ou "4C 31"
+        — comando 4C com o subcomando 31) — a integração monta o frame
+        inteiro sozinha (cabeçalho, senha, checksum).
       required: false
-      example: "0x42"
+      example: "4C 31"
       selector:
         text:
     content:
       name: Conteúdo
       description: >-
-        Só usado junto com "Comando". Os bytes de conteúdo do comando, em
-        hex (ex.: "01 02 03"). Deixe em branco para um comando sem
-        conteúdo.
+        Só usado junto com "Comando". Bytes de conteúdo adicionais, em hex
+        (ex.: "01 02 03"), enviados depois do subcomando que estiver em
+        "Comando". Deixe em branco se não houver.
       required: false
       example: "01 02 03"
       selector:

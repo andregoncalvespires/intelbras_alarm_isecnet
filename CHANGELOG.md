@@ -8,6 +8,23 @@ O histórico de desenvolvimento anterior a esta versão (v1.6.0–v1.8.3) foi
 consolidado na entrada v2.0.0; a partir daqui, toda mudança relevante é
 registrada aqui antes de cada release.
 
+## [2.2.1]
+
+### Corrigido — serviço `intelbras_isecnet.send_raw_command`
+
+- **`command` agora aceita mais de um byte.** Antes, qualquer valor com
+  mais de um byte era recusado ("'command' deve ser um único byte"), o que
+  impedia usar subcomandos. O primeiro byte é o comando e os demais são o
+  subcomando, enviados antes de `content`: por exemplo `command: "4C 31"`
+  (liga a PGM 1) equivale a `command: "4C"` + `content: "31"`.
+- **`calculate_checksum` agora é uma única caixa de seleção.** A interface
+  mostrava uma caixa (incluir o campo) e, além dela, um interruptor (o
+  valor): a caixa gravava `calculate_checksum: false` e só o interruptor
+  gravava `true`. Agora, marcar a caixa já grava `calculate_checksum: true`
+  e não há mais o interruptor; desmarcada, o campo não é enviado e o frame
+  segue exatamente como digitado. No YAML, `calculate_checksum: true` /
+  `false` continuam funcionando como antes.
+
 ## [2.2.0]
 
 ### ⚠️ Quebra de compatibilidade — novo domínio `intelbras_isecnet`

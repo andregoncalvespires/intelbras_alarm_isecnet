@@ -516,8 +516,9 @@ data:
 **2. Frame quase completo, com checksum calculado automaticamente** —
 digite o cabeçalho, comando e conteúdo à mão, termine com qualquer byte
 de preenchimento (ex.: `FF`) no lugar do checksum, e marque
-`calculate_checksum: true` — a integração recalcula e substitui só o
-último byte:
+`calculate_checksum: true` (na interface, basta **marcar a caixa**
+"Calcular checksum"; no YAML, `calculate_checksum: true`) — a integração
+recalcula e substitui só o último byte:
 
 ```yaml
 service: intelbras_isecnet.send_raw_command
@@ -527,17 +528,27 @@ data:
   calculate_checksum: true
 ```
 
-**3. Comando + conteúdo, resto montado pela integração** — só o byte de
-comando e o conteúdo são "crus"; cabeçalho, senha (a memorizada, a menos
-que `password` seja informado) e checksum são montados automaticamente,
-do mesmo jeito que qualquer outro comando já implementado:
+**3. Comando + conteúdo, resto montado pela integração** — só o comando
+e o conteúdo são "crus"; cabeçalho, senha (a memorizada, a menos que
+`password` seja informado) e checksum são montados automaticamente, do
+mesmo jeito que qualquer outro comando já implementado. `command` pode
+ter mais de um byte: o **primeiro** é o byte de comando e os demais são o
+subcomando, enviados antes de `content`. Por exemplo, ligar a PGM 1
+(comando `4C` + subcomando `31`) pode ser escrito de qualquer um destes
+jeitos, todos equivalentes:
 
 ```yaml
 service: intelbras_isecnet.send_raw_command
 data:
   config_entry_id: 01ABC...  # opcional se houver só uma central
-  command: "0x42"
-  content: "01 02 03"
+  command: "4C 31"
+```
+
+```yaml
+service: intelbras_isecnet.send_raw_command
+data:
+  command: "4C"
+  content: "31"
 ```
 
 Os três modos aceitam hex com ou sem espaços, vírgulas, ponto-e-vírgula

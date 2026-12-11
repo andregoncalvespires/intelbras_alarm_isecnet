@@ -1541,8 +1541,12 @@ class IntelbrasAlarmCoordinator(DataUpdateCoordinator[PanelStatus]):
            qualquer como placeholder (ex.: ``FF``).
         3. ``command`` + ``content`` (sem ``frame``): a integração monta o
            frame inteiro sozinha (cabeçalho, senha, checksum), do mesmo
-           jeito que qualquer outro comando já implementado — só o byte
-           de comando e o conteúdo em si são "crus"/não documentados.
+           jeito que qualquer outro comando já implementado — só o
+           comando e o conteúdo em si são "crus"/não documentados.
+           ``command`` pode ter mais de um byte: o PRIMEIRO é o byte de
+           comando e os demais são o subcomando/conteúdo inicial, que vem
+           antes de ``content`` (ex.: ``command="4C 31"`` equivale a
+           ``command="4C"`` + ``content="31"`` — liga a PGM 1).
 
         Reaproveita a MESMA conexão persistente já aberta (nunca abre uma
         segunda) e passa pelo mesmo lock serializado de sempre — não há
@@ -1579,13 +1583,17 @@ class IntelbrasAlarmCoordinator(DataUpdateCoordinator[PanelStatus]):
                 content_bytes = parse_hex_bytes(content) if content else b""
             except ValueError as err:
                 raise HomeAssistantError(str(err)) from err
-            if len(command_bytes) != 1:
+            if not command_bytes:
                 raise HomeAssistantError(
-                    "'command' deve ser um único byte, ex.: 42 ou 0x42"
+                    "'command' vazio: informe ao menos o byte de comando, "
+                    "ex.: 42, 0x42 ou 4C 31 (comando + subcomando)"
                 )
             try:
+                # 1º byte = comando; o restante (subcomando) precede o 'content'.
                 final_frame = build_command(
-                    password or self._password, command_bytes[0], content_bytes
+                    password or self._password,
+                    command_bytes[0],
+                    command_bytes[1:] + content_bytes,
                 )
             except ValueError as err:
                 raise HomeAssistantError(str(err)) from err
